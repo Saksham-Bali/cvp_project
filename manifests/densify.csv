@@ -1,0 +1,62 @@
+# Stage 1 plain/sharp runs on 8 scenes and Stage 2 densification rules. 7k steps.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+# Ujikintoki motion vanilla is included on purpose: with rule=adc the strategy code must reproduce plain 3DGS
+# (F@5 0.618, 166k Gaussians), and it is the same-code baseline for the densification rules.
+scene,condition,images,steps,tag,args
+# P1: second scene for the sharp-control comparison
+Laboratory,motion_strong,sharp,7000,sharp_control,
+Laboratory,motion_strong,blurred,7000,vanilla,
+Laboratory,defocus_strong,blurred,7000,vanilla,
+# P2: densification on the dev scene: fragile-first vs the same thresholds in random places
+Ujikintoki,motion_strong,blurred,7000,vanilla,
+Ujikintoki,motion_strong,blurred,7000,B_b0.5,--rule B --beta 0.5
+Ujikintoki,motion_strong,blurred,7000,Brand_b0.5,--rule Brand --beta 0.5
+# P3: more scenes for Stage 1 (vanilla + sharp control)
+Popcorn,motion_strong,sharp,7000,sharp_control,
+Popcorn,motion_strong,blurred,7000,vanilla,
+Popcorn,defocus_strong,blurred,7000,vanilla,
+Cupcake,motion_strong,sharp,7000,sharp_control,
+Cupcake,motion_strong,blurred,7000,vanilla,
+Cupcake,defocus_strong,blurred,7000,vanilla,
+# P4: remaining densification rules on the dev scene
+Ujikintoki,motion_strong,blurred,7000,Bminus_b0.5,--rule Bminus --beta 0.5
+Ujikintoki,motion_strong,blurred,7000,adc_g1.3e-4,--grow-grad2d 0.00013
+Ujikintoki,motion_strong,blurred,7000,mcmc_capB,--strategy mcmc --cap-max from:B_b0.5
+Ujikintoki,motion_strong,blurred,7000,absgs,--absgrad
+# P5
+GearWorks,motion_strong,sharp,7000,sharp_control,
+GearWorks,motion_strong,blurred,7000,vanilla,
+GearWorks,defocus_strong,blurred,7000,vanilla,
+Chocolate,motion_strong,sharp,7000,sharp_control,
+Chocolate,motion_strong,blurred,7000,vanilla,
+Chocolate,defocus_strong,blurred,7000,vanilla,
+# P6: densification rules on the second dev scene
+Laboratory,motion_strong,blurred,7000,B_b0.5,--rule B --beta 0.5
+Laboratory,motion_strong,blurred,7000,Brand_b0.5,--rule Brand --beta 0.5
+Laboratory,motion_strong,blurred,7000,Bminus_b0.5,--rule Bminus --beta 0.5
+Laboratory,motion_strong,blurred,7000,adc_g1.3e-4,--grow-grad2d 0.00013
+# P7
+MilkCookie,motion_strong,sharp,7000,sharp_control,
+MilkCookie,motion_strong,blurred,7000,vanilla,
+MilkCookie,defocus_strong,blurred,7000,vanilla,
+Limon,motion_strong,sharp,7000,sharp_control,
+Limon,motion_strong,blurred,7000,vanilla,
+Limon,defocus_strong,blurred,7000,vanilla,
+# P8: densification rules under defocus (same-code ADC baseline first)
+Ujikintoki,defocus_strong,blurred,7000,vanilla,
+Ujikintoki,defocus_strong,blurred,7000,B_b0.5,--rule B --beta 0.5
+Ujikintoki,defocus_strong,blurred,7000,Brand_b0.5,--rule Brand --beta 0.5
+Ujikintoki,defocus_strong,blurred,7000,Bminus_b0.5,--rule Bminus --beta 0.5
+Ujikintoki,defocus_strong,blurred,7000,adc_g1.3e-4,--grow-grad2d 0.00013
+Laboratory,defocus_strong,blurred,7000,B_b0.5,--rule B --beta 0.5
+Laboratory,defocus_strong,blurred,7000,Brand_b0.5,--rule Brand --beta 0.5
+Laboratory,defocus_strong,blurred,7000,Bminus_b0.5,--rule Bminus --beta 0.5
+Laboratory,defocus_strong,blurred,7000,adc_g1.3e-4,--grow-grad2d 0.00013
+# P9: mixed protocol (25% of training views sharp): plain ADC vs reliability weighting (rule A)
+Ujikintoki,motion_strong,mixed:0.25,7000,mixed0.25,
+Ujikintoki,motion_strong,mixed:0.25,7000,A_mixed0.25,--rule A
+Laboratory,motion_strong,mixed:0.25,7000,mixed0.25,
+Laboratory,motion_strong,mixed:0.25,7000,A_mixed0.25,--rule A
+# P10: Ujikintoki sharp control with the same code
+Ujikintoki,motion_strong,sharp,7000,sharp_control,

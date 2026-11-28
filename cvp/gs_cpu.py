@@ -1,7 +1,7 @@
 """CPU stand-in for gsplat.rasterization, built from gsplat's own pure-PyTorch reference code.
 
 Only for smoke-testing the training/export pipeline on machines without an NVIDIA GPU (tiny
-images, few steps). Real training must use CUDA (Colab/Kaggle/HPC).
+images, few steps). Real training must use CUDA (Colab/Kaggle).
 """
 from __future__ import annotations
 
@@ -63,3 +63,23 @@ def patch_strategy_ops_for_cpu():
     def q2c(quats, scales, compute_covar=True, compute_preci=True, triu=False, **_):
         return _quat_scale_to_covar_preci(quats, scales, compute_covar, compute_preci, triu)
     ops.quat_scale_to_covar_preci = q2c
+
+
+def _relocation_torch(opacities, scales, ratios, binoms):
+    """Pure-torch version of gsplat's CUDA relocation kernel (3DGS-MCMC, eq. 9). CPU smoke tests only."""
+    n_max = binoms.shape[0]
+    ratios = ratios.clamp(min=1, max=n_max).int()
+    new_o = 1.0 - (1.0 - opacities) ** (1.0 / ratios.float())
+    denom = torch.zeros_like(opacities)
+    for i in range(1, int(ratios.max().item()) + 1):
+        active = ratios >= i
+        for k in range(i):
+            term = binoms[i - 1, k] * ((-1.0) ** k) * new_o ** (k + 1) / (k + 1) ** 0.5
+            denom = denom + torch.where(active, term, torch.zeros_like(term))
+    new_s = (opacities / denom.clamp_min(1e-12))[:, None] * scales
+    return new_o, new_s
+
+
+def patch_mcmc_for_cpu():
+    import gsplat.strategy.ops as ops
+    ops.compute_relocation = _relocation_torch
