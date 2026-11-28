@@ -1,4 +1,4 @@
-# GPU training (Colab / Kaggle / HPC). PyTorch with CUDA must already be installed.
+# GPU training (Colab / Kaggle). PyTorch with CUDA must already be installed.
 gsplat==1.5.3
 ninja
 jaxtyping

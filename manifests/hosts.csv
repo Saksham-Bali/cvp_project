@@ -1,0 +1,49 @@
+# Blur-formation models on 8 scenes. 7k steps; each row is compared with the plain (blurred, no blur model)
+# and sharp_control runs of the same scene.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+#   psf  = learned global blur kernel (defocus);  traj = learned exposure path, K=6 renders averaged (motion)
+#   *_seed1/2 = same run with another random seed (noise floor)
+scene,condition,images,steps,tag,args
+# P1: defocus host on the two dev scenes
+Ujikintoki,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Laboratory,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+# P2: motion host on the two dev scenes
+Ujikintoki,motion_strong,blurred,7000,traj,--blur-model traj
+Laboratory,motion_strong,blurred,7000,traj,--blur-model traj
+# P3: seed noise of the plain baseline
+Ujikintoki,motion_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir
+Ujikintoki,defocus_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir
+Laboratory,motion_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir
+Laboratory,defocus_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir
+# P4: defocus host, remaining six scenes
+Popcorn,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Cupcake,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+GearWorks,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Chocolate,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+MilkCookie,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Limon,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+# P5: motion host, remaining six scenes
+Popcorn,motion_strong,blurred,7000,traj,--blur-model traj
+Cupcake,motion_strong,blurred,7000,traj,--blur-model traj
+GearWorks,motion_strong,blurred,7000,traj,--blur-model traj
+Chocolate,motion_strong,blurred,7000,traj,--blur-model traj
+MilkCookie,motion_strong,blurred,7000,traj,--blur-model traj
+Limon,motion_strong,blurred,7000,traj,--blur-model traj
+# P6: wrong-model controls (a 2D kernel on depth-dependent motion blur; a camera path on defocus)
+Ujikintoki,motion_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Laboratory,motion_strong,blurred,7000,psf,--blur-model psf --psf-size 25
+Ujikintoki,defocus_strong,blurred,7000,traj,--blur-model traj
+Laboratory,defocus_strong,blurred,7000,traj,--blur-model traj
+# P7: does densification matter once blur is modelled? (blur model + the lower densification threshold)
+Ujikintoki,defocus_strong,blurred,7000,psf_g1.3e-4,--blur-model psf --psf-size 25 --grow-grad2d 0.00013
+Laboratory,defocus_strong,blurred,7000,psf_g1.3e-4,--blur-model psf --psf-size 25 --grow-grad2d 0.00013
+Ujikintoki,motion_strong,blurred,7000,traj_g1.3e-4,--blur-model traj --grow-grad2d 0.00013
+Laboratory,motion_strong,blurred,7000,traj_g1.3e-4,--blur-model traj --grow-grad2d 0.00013
+# P8: more seeds
+Ujikintoki,motion_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Ujikintoki,defocus_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Laboratory,motion_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Laboratory,defocus_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Ujikintoki,defocus_strong,blurred,7000,psf_seed1,--blur-model psf --psf-size 25 --seed 1 --flat-seed-dir
+Ujikintoki,motion_strong,blurred,7000,traj_seed1,--blur-model traj --seed 1 --flat-seed-dir

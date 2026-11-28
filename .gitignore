@@ -9,3 +9,7 @@ outputs/**/*.npz
 __pycache__/
 .ipynb_checkpoints/
 *.zip
+outputs_mild/
+incoming/
+logs/
+runs_scratch

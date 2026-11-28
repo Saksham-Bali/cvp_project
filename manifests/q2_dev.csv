@@ -1,0 +1,38 @@
+# Blur-model variants on the dev scenes (Ujikintoki, Laboratory). 7k steps, blurred inputs.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+#   traj_oracle6/5 = exposure path GIVEN: 6 / 5 cm of arc back along the camera track, full camera pose
+#                    (position and rotation) interpolated through the neighbouring photos, frozen, K=10 renders.
+#                    The exposure side (previous or next photo) is chosen per scene from the sharp/blurred pairs
+#                    (oracle runs only).
+#   *_seed1/2      = same run, another seed (noise floor).   psf_c = kernel + centre-of-mass penalty.
+#   traj_oracle6_g22 = oracle, renders averaged in linear light (x^2.2) instead of sRGB values.
+#   traj_shared*   = learned: ONE path length per scene along the track (+ small per-view residual).
+#   traj_free_v2   = learned per-view path, started along the track at 1 cm, 4x translation learning rate.
+scene,condition,images,steps,tag,args
+# 1) the oracle
+Ujikintoki,motion_strong,blurred,7000,traj_oracle6,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10
+Laboratory,motion_strong,blurred,7000,traj_oracle6,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10
+# 2) seed repeats (noise floor)
+Ujikintoki,motion_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Laboratory,motion_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Ujikintoki,defocus_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Laboratory,defocus_strong,blurred,7000,vanilla_seed2,--seed 2 --flat-seed-dir
+Ujikintoki,defocus_strong,blurred,7000,psf_seed1,--blur-model psf --psf-size 25 --seed 1 --flat-seed-dir
+Ujikintoki,motion_strong,blurred,7000,traj_seed1,--blur-model traj --seed 1 --flat-seed-dir
+# 3) oracle at the paper's 5 cm
+Ujikintoki,motion_strong,blurred,7000,traj_oracle5,--blur-model traj --traj-init track --traj-len-cm 5 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10
+Laboratory,motion_strong,blurred,7000,traj_oracle5,--blur-model traj --traj-init track --traj-len-cm 5 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10
+# 4) defocus kernel with the centre penalty
+Ujikintoki,defocus_strong,blurred,7000,psf_c,--blur-model psf --psf-size 25 --psf-center-lambda 0.01
+Laboratory,defocus_strong,blurred,7000,psf_c,--blur-model psf --psf-size 25 --psf-center-lambda 0.01
+# 5) colour space of the average
+Ujikintoki,motion_strong,blurred,7000,traj_oracle6_g22,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10 --traj-gamma 2.2
+Laboratory,motion_strong,blurred,7000,traj_oracle6_g22,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-polyline --traj-polyline-rot --traj-track-sign auto --traj-k 10 --traj-gamma 2.2
+# 6) better-conditioned learned motion models
+Ujikintoki,motion_strong,blurred,7000,traj_shared,--blur-model traj --traj-mode shared --traj-len-cm 1 --traj-k 10
+Laboratory,motion_strong,blurred,7000,traj_shared,--blur-model traj --traj-mode shared --traj-len-cm 1 --traj-k 10
+Ujikintoki,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Laboratory,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Ujikintoki,motion_strong,blurred,7000,traj_shared_strict,--blur-model traj --traj-mode shared --traj-len-cm 1 --traj-no-resid --traj-no-rot --traj-k 10
+Laboratory,motion_strong,blurred,7000,traj_shared_strict,--blur-model traj --traj-mode shared --traj-len-cm 1 --traj-no-resid --traj-no-rot --traj-k 10

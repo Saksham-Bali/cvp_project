@@ -1,0 +1,16 @@
+# Defocus oracle: a frozen Gaussian kernel at each scene's measured blur sigma (px at data_4 resolution; constant
+# fit of scripts/measure_blur.py, which compares the sharp references with the blurred inputs) on all 8 scenes.
+# Then the learned kernel started wide (49 px window, sigma 4 px, instead of 25 px and sigma 1 px) on the 2 dev scenes.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+scene,condition,images,steps,tag,args
+Ujikintoki,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.92
+Laboratory,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.12
+Popcorn,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.42
+Cupcake,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.30
+GearWorks,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 8.42
+Chocolate,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.20
+MilkCookie,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 8.23
+Limon,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 10.44
+Ujikintoki,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+Laboratory,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4

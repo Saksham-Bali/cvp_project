@@ -1,0 +1,13 @@
+# Learned exposure path v2 (per-view path started along the camera track) on the 6 held-out scenes, plus a
+# second seed on the 2 dev scenes. 7k steps, blurred inputs, strong motion.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+scene,condition,images,steps,tag,args
+Popcorn,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Cupcake,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+GearWorks,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Chocolate,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+MilkCookie,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Limon,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
+Ujikintoki,motion_strong,blurred,7000,traj_free_v2_seed1,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10 --seed 1 --flat-seed-dir
+Laboratory,motion_strong,blurred,7000,traj_free_v2_seed1,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10 --seed 1 --flat-seed-dir
