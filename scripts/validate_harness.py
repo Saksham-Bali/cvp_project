@@ -1,4 +1,4 @@
-"""Validate the geometry harness before trusting any number (PLAN.md section B6.7).
+"""Validate the geometry harness before trusting any number.
 
 V3  frame check: laser points projected with our cameras must match the GT depth maps (< 1 cm)
 V2  GT depth through the full pipeline (fusion + metrics) must score almost perfectly

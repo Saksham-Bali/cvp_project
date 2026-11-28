@@ -1,7 +1,7 @@
 """RealX3D scene loading.
 
-Conventions (verified on Ujikintoki, 8 Oct 2026)
-------------------------------------------------
+Conventions (checked on Ujikintoki)
+-----------------------------------
 * Layout: <data_root>/data_4/<condition>/<Scene>/{train,val,test}/NNNN.JPG, sparse/0 (COLMAP),
   transforms_{train,val,test}.json; ground truth in <data_root>/pointclouds/<Scene>/
   {cull_pointcloud.ply, cull_mesh.ply, colmap2world.npy, depth/NNNN.png}.

@@ -1,6 +1,6 @@
 """Geometry harness: GT visibility, depth fusion, per-stratum accuracy / completeness / F-score.
 
-Protocol (PLAN.md section B6), simplified where noted for the mid-term:
+Protocol, simplified where noted:
 * Everything lives in the metric laser frame (cvp.data cameras); no ICP.
 * Prediction = per-view metric depth maps of the TRAINING views, back-projected only where the
   GT depth is valid (so prediction and GT cover the same laser-observed region), optionally
@@ -72,13 +72,44 @@ def fuse_depths(cams: List[Camera], depths: List[np.ndarray],
                 d, z, inside = sample_map(cj, X, Dj)
                 agree += inside & (d > 0) & (np.abs(z - d) < np.maximum(tol_abs, tol_rel * z))
             X = X[agree >= min_consistent]
-        if voxel:
+        if voxel and len(X):
             X = voxel_downsample(X, voxel)
         out.append(X)
         if verbose:
             print(f"    view {i + 1}/{len(cams)}: {len(X)} points kept", flush=True)
     P = np.concatenate(out, 0) if out else np.zeros((0, 3))
     return voxel_downsample(P, voxel) if (voxel and len(P)) else P
+
+
+_COARSE: Dict[tuple, cKDTree] = {}
+
+
+def nn_distance(tree: cKDTree, Q: np.ndarray, exact_below: float = 0.25) -> np.ndarray:
+    """Nearest-neighbour distance from Q to the points of `tree`, fast for far-away queries.
+
+    Unbounded kd-tree queries for points 0.2-2 m away from a dense (3 mm) laser cloud are
+    pathologically slow (many leaves are almost equally far). Coarse-to-fine instead: distance to
+    a 10 cm voxel subset (an upper bound, at most 17 cm too large), then to a 1 cm subset only for
+    queries that can be near, bounded by the previous level, then the full cloud bounded by
+    `exact_below`. Distances below `exact_below` are exact, so P/R/F at <= 20 cm and the
+    20 cm-clipped means are unchanged; larger distances are upper bounds within 17 cm."""
+    d = None
+    for voxel in (0.10, 0.01):
+        key = (id(tree), voxel)
+        if key not in _COARSE:
+            _COARSE[key] = cKDTree(voxel_downsample(tree.data, voxel))
+        if d is None:
+            d, _ = _COARSE[key].query(Q, k=1, workers=-1)
+            continue
+        sel = d < exact_below + np.sqrt(3) * 0.10
+        if sel.any():
+            dn, _ = _COARSE[key].query(Q[sel], k=1, workers=-1, distance_upper_bound=float(d[sel].max()) + 1e-6)
+            d[sel] = np.minimum(dn, d[sel])
+    sel = d < exact_below + np.sqrt(3) * 0.01
+    if sel.any():
+        dn, _ = tree.query(Q[sel], k=1, workers=-1, distance_upper_bound=exact_below + 0.02)
+        d[sel] = np.minimum(dn, d[sel])
+    return d
 
 
 def _prf(dist_pred, dist_gt, tau):
@@ -101,12 +132,18 @@ def evaluate(pred: np.ndarray, gt_tree: cKDTree, gt_eval: np.ndarray,
     if len(pred) == 0:
         res["error"] = "empty prediction"
         return res
-    d_acc, _ = gt_tree.query(pred, k=1, workers=-1)                 # pred -> laser
+    # distance_upper_bound: far-away floaters make unbounded kd-tree queries very slow. Distances
+    # beyond `far` (1 m) are set to `far`; every reported number (P/R/F at <= 10 cm, means clipped at
+    # 20 cm, medians) is unchanged unless a median exceeds 1 m.
+    far = 1.0
+    d_acc = nn_distance(gt_tree, pred, exact_below=0.25)                             # pred -> laser
     pred_tree = cKDTree(pred)
-    d_comp, _ = pred_tree.query(gt_eval, k=1, workers=-1)           # GT -> pred
+    d_comp, _ = pred_tree.query(gt_eval, k=1, workers=-1, distance_upper_bound=far)  # GT -> pred
+    d_comp = np.minimum(d_comp, far)
     eval_tree = cKDTree(gt_eval)
-    d_assign, nn = eval_tree.query(pred, k=1, workers=-1)           # pred -> nearest GT eval pt
+    d_assign, nn = eval_tree.query(pred, k=1, workers=-1, distance_upper_bound=assign_max)
     assigned = d_assign < assign_max
+    nn = np.minimum(nn, len(gt_eval) - 1)                          # inf hits return index n
 
     def block(da, dc):
         b = {"acc_mean_cm": float(np.minimum(da, clip).mean() * 100) if len(da) else None,

@@ -3,7 +3,7 @@
 Each method folder has eval_train.json / eval_test.json (PSNR, SSIM, LPIPS, depth_L1) and
 train/{rgb,depth}/NNNN.png, test/{rgb,depth}/NNNN.png (NNNN = 0001.. in split order).
 
-The depth PNGs are uint16 and MIN-MAX NORMALISED PER IMAGE (verified 8 Oct 2026: 0 and 65535 in
+The depth PNGs are uint16 and MIN-MAX NORMALISED PER IMAGE (0 and 65535 in
 every image; linear in z, not in 1/z). They carry no metric scale, so we recover metric depth per
 view with a robust affine fit z = a + b*x against the laser GT depth (2 numbers per view).
 Caveat: this per-view alignment is generous (it removes per-view scale/offset errors) but it is the
@@ -18,7 +18,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from PIL import Image
 
-# Verified 8 Oct 2026 on Ujikintoki: RealX3D's released BAD-Gaussians depth maps are byte-identical
+# Checked on Ujikintoki: RealX3D's released BAD-Gaussians depth maps are byte-identical
 # in all four blur conditions (only 30 unique files for 4 x 30 views), while its RGB renders differ.
 # The depth was evidently not re-exported per condition, so its geometry cannot be scored from the
 # release. Its photometric numbers are still reported.
@@ -75,8 +75,19 @@ def ray_factor(cam, H: int, W: int) -> np.ndarray:
     return np.sqrt(1 + u[None, :] ** 2 + v[:, None] ** 2)
 
 
+def _match(G: np.ndarray, shape) -> np.ndarray:
+    """Nearest resample of G to `shape` (only differs by a pixel at odd downscales in CPU smoke tests)."""
+    if G.shape == tuple(shape):
+        return G
+    vi = np.clip(((np.arange(shape[0]) + 0.5) * G.shape[0] / shape[0]).astype(int), 0, G.shape[0] - 1)
+    ui = np.clip(((np.arange(shape[1]) + 0.5) * G.shape[1] / shape[1]).astype(int), 0, G.shape[1] - 1)
+    return G[vi][:, ui]
+
+
 def _fit_view(x: np.ndarray, G: np.ndarray, ray: np.ndarray, encoding: str):
     """Fit one view; returns metric z-depth map and the median |z - G| on valid pixels (cm)."""
+    G = _match(G, x.shape)
+    ray = _match(ray, x.shape)
     m = G > 0
     if encoding == "z":
         a, b = robust_affine(x[m], G[m].astype(np.float64))
@@ -120,7 +131,7 @@ def align_views(sc, x_by_name: Dict[str, np.ndarray], encoding: str = "auto") ->
 def load_metric_depths(sc, data_root: str, cond: str, method: str, encoding: str = "auto"):
     """Metric depth maps for the training views of `method`, aligned per view to GT.
 
-    Verified 8 Oct 2026 (independent review): BAGS's PNGs encode distance along the ray, the other
+    BAGS's PNGs encode distance along the ray, the other
     methods encode z-depth; 'auto' detects this per method from the fit residuals."""
     d = os.path.join(method_dir(data_root, cond, sc.scene, method), "train", "depth")
     files = sorted(os.listdir(d))

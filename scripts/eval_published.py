@@ -148,6 +148,7 @@ def main():
                 "F5_curv_high": st["curvature"]["high"]["F@5cm"],
                 "F5_prox_tight": st["proximity"]["tight"]["F@5cm"], "F5_prox_near": st["proximity"]["near"]["F@5cm"],
                 "F5_prox_open": st["proximity"]["open"]["F@5cm"],
+                **({f"F5_tex_{k}": st["texture"][k]["F@5cm"] for k in ("low", "mid", "high")} if "texture" in st else {}),
                 "acc_median_cm": res["overall"]["acc_median_cm"], "comp_median_cm": res["overall"]["comp_median_cm"],
                 "outlier_frac_unassigned": res["outlier_frac_unassigned"],
                 "depth_encoding": fits["choice"]["encoding"], "fit_err_cm": res["per_view_fit_median_abs_err_cm"],

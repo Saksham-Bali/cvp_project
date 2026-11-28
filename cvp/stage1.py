@@ -13,7 +13,7 @@ from . import strata as S
 from .data import Scene, voxel_downsample
 from .geom import evaluate, fuse_depths, gt_visibility
 
-LABEL_NAMES = {"curvature": S.CURV_NAMES, "proximity": S.PROX_NAMES}
+LABEL_NAMES = {"curvature": S.CURV_NAMES, "proximity": S.PROX_NAMES, "texture": S.TEX_NAMES}
 
 
 def gt_cache_path(out_root: str, scene: str) -> str:
@@ -26,6 +26,8 @@ def prepare_gt(sc: Scene, out_root: str, voxel: float = 0.01, k: int = 48,
     path = gt_cache_path(out_root, sc.scene)
     if os.path.exists(path) and not force:
         z = dict(np.load(path))
+        if "texture" not in z:                       # older cache without the texture axis: add it
+            add_texture(sc, z, path, verbose)
         return z
     t0 = time.time()
     log = (lambda *a: print(*a, flush=True)) if verbose else (lambda *a: None)
@@ -64,8 +66,11 @@ def prepare_gt(sc: Scene, out_root: str, voxel: float = 0.01, k: int = 48,
                sigma2=sig2, sigma4=sig4, front=front, back=back, prox=prox,
                curvature=curv_lab, curvature_r4=curv_lab4, proximity=prox_lab,
                curv_edges=np.array(edges))
+    add_texture(sc, out, None, verbose)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    np.savez_compressed(path, **out)
+    tmp = f"{path[:-4]}.tmp{os.getpid()}.npz"           # atomic: parallel workers may race here
+    np.savez_compressed(tmp, **out)
+    os.replace(tmp, path)
     summary = {
         "scene": sc.scene, "n_laser": int(len(P)), "n_eval_observed": int(len(E)),
         "observed_fraction": float(obs.mean()), "curvature_tertile_edges": list(map(float, edges)),
@@ -79,6 +84,21 @@ def prepare_gt(sc: Scene, out_root: str, voxel: float = 0.01, k: int = 48,
         json.dump(summary, f, indent=2)
     log(f"  saved {path}")
     return out
+
+
+def add_texture(sc: Scene, gt: dict, path: Optional[str], verbose: bool = True):
+    """Texture axis (sharp-image gradient energy at each GT point, tertiles). Saves the cache if path given."""
+    t0 = time.time()
+    tex = S.texture_per_point(sc, gt["points"].astype(np.float64), sc.splits["train"])
+    gt["texture_energy"] = tex
+    gt["texture"], edges = S.tertile_labels(tex)
+    gt["tex_edges"] = np.array(edges)
+    if verbose:
+        print(f"  texture axis done ({time.time() - t0:.0f}s); tertile edges {edges[0]:.4f}, {edges[1]:.4f}", flush=True)
+    if path:
+        tmp = f"{path[:-4]}.tmp{os.getpid()}.npz"
+        np.savez_compressed(tmp, **gt)
+        os.replace(tmp, path)
 
 
 _TREE_CACHE: Dict[str, cKDTree] = {}
@@ -102,7 +122,12 @@ def evaluate_depth_maps(sc: Scene, gt: dict, depth_by_name: Dict[str, np.ndarray
         cam = sc.camera(n)
         if D.shape != (cam.H, cam.W):
             cam = cam.scaled(cam.W / D.shape[1])
+            cam.H, cam.W = D.shape                     # rounding at odd downscales (CPU smoke tests)
         G = sc.gt_depth(n, downscale=sc.camera(n).W / cam.W)
+        if G.shape != D.shape:
+            vi = np.clip(((np.arange(D.shape[0]) + 0.5) * G.shape[0] / D.shape[0]).astype(int), 0, G.shape[0] - 1)
+            ui = np.clip(((np.arange(D.shape[1]) + 0.5) * G.shape[1] / D.shape[1]).astype(int), 0, G.shape[1] - 1)
+            G = G[vi][:, ui]
         m = G > 0
         if mask_by_name is not None and n in mask_by_name:
             m &= mask_by_name[n]
@@ -111,7 +136,7 @@ def evaluate_depth_maps(sc: Scene, gt: dict, depth_by_name: Dict[str, np.ndarray
         masks.append(m)
     pred = fuse_depths(cams, deps, masks, stride=stride, min_consistent=min_consistent,
                        voxel=voxel, verbose=verbose)
-    labels = {"curvature": gt["curvature"].astype(int), "proximity": gt["proximity"].astype(int)}
+    labels = {ax: gt[ax].astype(int) for ax in LABEL_NAMES if ax in gt}
     res = evaluate(pred, laser_tree(sc), gt["points"].astype(np.float64), labels, LABEL_NAMES)
     res["n_views"] = len(names)
     return res, pred

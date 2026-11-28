@@ -1,4 +1,4 @@
-"""Structural strata on the laser ground truth (PLAN.md section B6.4).
+"""Structural strata on the laser ground truth.
 
 Axis 1, curvature: surface variation sigma = l0/(l0+l1+l2) from PCA of the k nearest laser points.
     Primary scale: k=48 neighbours on the full laser cloud (~3 mm spacing, so ~1.5-2 cm radius). Stability scale: k=48 on a
@@ -139,3 +139,37 @@ def spearman(a: np.ndarray, b: np.ndarray) -> float:
     n = min(len(a), 200_000)
     idx = np.random.default_rng(0).choice(len(a), n, replace=False)
     return float(spearmanr(a[idx], b[idx]).correlation)
+
+
+TEX_NAMES = ["low", "mid", "high"]
+
+
+def image_gradient_energy(img: np.ndarray, sigma: float = 1.0) -> np.ndarray:
+    """Gradient magnitude of a grey image (H,W[,3]) in [0,1], after a light Gaussian smoothing."""
+    from scipy.ndimage import gaussian_filter, sobel
+    g = img.mean(-1) if img.ndim == 3 else img
+    g = gaussian_filter(g.astype(np.float32), sigma)
+    return np.hypot(sobel(g, 0), sobel(g, 1)) / 8.0
+
+
+def texture_per_point(sc, E: np.ndarray, names: List[str], tol_abs: float = 0.01,
+                      tol_rel: float = 0.005) -> np.ndarray:
+    """Third, NON-geometric axis: how much image texture each GT point has.
+
+    Mean gradient magnitude of the SHARP reference images (val/) at the point's pixel, over the
+    training views in which the point is visible (depth test against the GT depth map). Flat walls
+    and floors are usually low-texture too, so this axis separates "blur hurts flat geometry" from
+    "blur hurts weak texture"."""
+    from .geom import sample_map
+    acc = np.zeros(len(E), dtype=np.float64)
+    cnt = np.zeros(len(E), dtype=np.int32)
+    for n in names:
+        cam = sc.camera(n)
+        D = sc.gt_depth(n)
+        G = image_gradient_energy(sc.load_image(n, "sharp"))
+        d, z, inside = sample_map(cam, E, D)
+        ok = inside & (d > 0) & (np.abs(z - d) < np.maximum(tol_abs, tol_rel * z))
+        g, _, _ = sample_map(cam, E[ok], G)
+        acc[ok] += g
+        cnt[ok] += 1
+    return (acc / np.maximum(cnt, 1)).astype(np.float32)
