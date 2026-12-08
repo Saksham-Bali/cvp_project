@@ -11,3 +11,5 @@ matplotlib
 opencv-python
 huggingface_hub
 requests
+einops
+pycolmap

@@ -1,9 +1,7 @@
-# Blur-formation models on 8 scenes. 7k steps; each row is compared with the plain (blurred, no blur model)
-# and sharp_control runs of the same scene.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
-#   psf  = learned global blur kernel (defocus);  traj = learned exposure path, K=6 renders averaged (motion)
-#   *_seed1/2 = same run with another random seed (noise floor)
+# Blur-aware hosts (priority order, top first). 7k steps, same as every earlier run, so each row is compared with the
+# existing vanilla (blurred, no blur model) and sharp_control runs of the same scene.
+#   psf  = learned global blur kernel (defocus host);  traj = learned exposure path, K=6 renders averaged (motion host)
+#   *_seed1/2 = repeat with another random seed (noise floor for every difference we report)
 scene,condition,images,steps,tag,args
 # P1: defocus host on the two dev scenes
 Ujikintoki,defocus_strong,blurred,7000,psf,--blur-model psf --psf-size 25
@@ -35,7 +33,7 @@ Ujikintoki,motion_strong,blurred,7000,psf,--blur-model psf --psf-size 25
 Laboratory,motion_strong,blurred,7000,psf,--blur-model psf --psf-size 25
 Ujikintoki,defocus_strong,blurred,7000,traj,--blur-model traj
 Laboratory,defocus_strong,blurred,7000,traj,--blur-model traj
-# P7: does densification matter once blur is modelled? (blur model + the lower densification threshold)
+# P7: does densification matter once blur is modelled? (host + the lower threshold that gave the best pilot gain)
 Ujikintoki,defocus_strong,blurred,7000,psf_g1.3e-4,--blur-model psf --psf-size 25 --grow-grad2d 0.00013
 Laboratory,defocus_strong,blurred,7000,psf_g1.3e-4,--blur-model psf --psf-size 25 --grow-grad2d 0.00013
 Ujikintoki,motion_strong,blurred,7000,traj_g1.3e-4,--blur-model traj --grow-grad2d 0.00013

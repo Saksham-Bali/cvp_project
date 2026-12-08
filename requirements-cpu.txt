@@ -7,3 +7,5 @@ opencv-python
 plyfile
 huggingface_hub
 requests
+torch
+pycolmap

@@ -23,8 +23,10 @@ def main():
     ap.add_argument("--data", default="data")
     ap.add_argument("--scene", default="Ujikintoki")
     ap.add_argument("--condition", default="motion_strong",
-                    choices=["motion_mild", "motion_strong", "defocus_mild", "defocus_strong"])
-    ap.add_argument("--images", default="blurred", help="blurred | sharp | mixed:0.25")
+                    help="RealX3D: motion_mild | motion_strong | defocus_mild | defocus_strong; "
+                         "other datasets: any folder name under <data>/data_4/")
+    ap.add_argument("--images", default="blurred",
+                    help="blurred | sharp | mixed:0.25 | restored:<method> (photos restored by scripts/deblur_images.py)")
     ap.add_argument("--tag", default=None, help="run name (default: vanilla, or sharp_control / mixed0.25)")
     ap.add_argument("--out", default="runs")
     ap.add_argument("--steps", type=int, default=30_000)
@@ -66,8 +68,11 @@ def main():
     ap.add_argument("--traj-no-resid", action="store_true", help="traj shared: no per-view residual")
     ap.add_argument("--traj-lr-t", type=float, default=5e-4, help="traj free: translation learning rate")
     ap.add_argument("--traj-gamma", type=float, default=1.0, help="traj: average the K renders in x^g space")
+    ap.add_argument("--traj-anchor", default="end", choices=["end", "mid"],
+                    help="traj: the given pose is the end (RealX3D) or the middle (SfM on blurred photos) of the exposure")
     a = ap.parse_args()
-    tag = a.tag or {"blurred": "vanilla", "sharp": "sharp_control"}.get(a.images, a.images.replace(":", ""))
+    tag = a.tag or {"blurred": "vanilla", "sharp": "sharp_control"}.get(
+        a.images, "deblur_" + a.images.split(":", 1)[1] if a.images.startswith("restored:") else a.images.replace(":", ""))
     if a.absgrad and a.tag is None:
         tag += "_absgrad"
     if a.device == "cuda":
@@ -88,7 +93,8 @@ def main():
                       traj_init=a.traj_init, traj_len_cm=a.traj_len_cm, traj_freeze=a.traj_freeze,
                       traj_no_rot=a.traj_no_rot, traj_polyline=a.traj_polyline, traj_mode=a.traj_mode,
                       traj_track_sign=a.traj_track_sign, traj_polyline_rot=a.traj_polyline_rot,
-                      traj_no_resid=a.traj_no_resid, traj_lr_t=a.traj_lr_t, traj_gamma=a.traj_gamma)
+                      traj_no_resid=a.traj_no_resid, traj_lr_t=a.traj_lr_t, traj_gamma=a.traj_gamma,
+                      traj_anchor=a.traj_anchor)
     tr = GSTrainer(cfg)
     print(f"Scene {a.scene} / {a.condition} / images={a.images}: {len(tr.train_names)} train views, "
           f"{len(tr.test_names)} test views, {tr.W}x{tr.H}, {len(tr.splats['means']):,} initial Gaussians, "

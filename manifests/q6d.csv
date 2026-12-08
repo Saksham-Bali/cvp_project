@@ -1,0 +1,26 @@
+# Deblur first, then reconstruct, strong defocus: plain 3DGS (vanilla settings) trained on the photos after 2D
+# restoration with Restormer (released DPDD single-image defocus weights), then after Richardson-Lucy
+# deconvolution with each scene's measured Gaussian sigma (an oracle kernel; iterations chosen on the 2 dev scenes).
+# Columns: scene, condition, images (blurred | sharp | restored:<name>), steps, tag, extra arguments for
+# scripts/train_gsplat.py. Rows run in order, top first (scripts/run_queue.py).
+scene,condition,images,steps,tag,args
+Ujikintoki,defocus_strong,restored:restormer,7000,deblur_restormer,
+Laboratory,defocus_strong,restored:restormer,7000,deblur_restormer,
+Popcorn,defocus_strong,restored:restormer,7000,deblur_restormer,
+Cupcake,defocus_strong,restored:restormer,7000,deblur_restormer,
+GearWorks,defocus_strong,restored:restormer,7000,deblur_restormer,
+Chocolate,defocus_strong,restored:restormer,7000,deblur_restormer,
+MilkCookie,defocus_strong,restored:restormer,7000,deblur_restormer,
+Limon,defocus_strong,restored:restormer,7000,deblur_restormer,
+Ujikintoki,defocus_strong,restored:restormer,7000,deblur_restormer_seed1,--seed 1 --flat-seed-dir
+Laboratory,defocus_strong,restored:restormer,7000,deblur_restormer_seed1,--seed 1 --flat-seed-dir
+Ujikintoki,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Laboratory,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Popcorn,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Cupcake,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+GearWorks,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Chocolate,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+MilkCookie,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Limon,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle,
+Ujikintoki,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle_seed1,--seed 1 --flat-seed-dir
+Laboratory,defocus_strong,restored:rl_oracle,7000,deblur_rl_oracle_seed1,--seed 1 --flat-seed-dir

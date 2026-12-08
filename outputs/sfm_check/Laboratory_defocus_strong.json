@@ -1,0 +1,15 @@
+{
+ "images": "data/data_4/defocus_strong/Laboratory/train",
+ "joint_sharp": null,
+ "total": 30,
+ "camera": "PINHOLE",
+ "seconds": 23.33557677268982,
+ "registered": 30,
+ "points": 1043,
+ "mean_track": 4.392138063279003,
+ "reproj_px": 1.0637501585589069,
+ "ate_rms_cm": 0.6867772357720671,
+ "ate_median_cm": 0.5619218094234956,
+ "ate_max_cm": 1.2632423332740432,
+ "aligned_on": 30
+}

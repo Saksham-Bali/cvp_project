@@ -1,0 +1,15 @@
+{
+ "images": "data/data_4/motion_strong/Laboratory/val",
+ "joint_sharp": null,
+ "total": 30,
+ "camera": "PINHOLE",
+ "seconds": 106.34317755699158,
+ "registered": 30,
+ "points": 13501,
+ "mean_track": 4.81956892082068,
+ "reproj_px": 0.44344776271593167,
+ "ate_rms_cm": 0.3063608229857672,
+ "ate_median_cm": 0.26494637125530685,
+ "ate_max_cm": 0.5749748745253984,
+ "aligned_on": 30
+}

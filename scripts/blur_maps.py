@@ -1,4 +1,4 @@
-"""Figure: "blur is geometric" (Lee & Lee 2013) shown on RealX3D.
+"""Mid-term figure: "blur is geometric" (Lee & Lee 2013) shown on RealX3D.
 
 1. PREDICTED motion-blur length per pixel from the laser depth:  b(u) = f * L / Z(u)
    (camera translating sideways by L during the exposure: 2 cm mild, 6 cm strong per the paper).

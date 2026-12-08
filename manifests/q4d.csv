@@ -1,8 +1,6 @@
-# Defocus oracle: a frozen Gaussian kernel at each scene's measured blur sigma (px at data_4 resolution; constant
-# fit of scripts/measure_blur.py, which compares the sharp references with the blurred inputs) on all 8 scenes.
-# Then the learned kernel started wide (49 px window, sigma 4 px, instead of 25 px and sigma 1 px) on the 2 dev scenes.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
+# q4d: defocus oracle = frozen Gaussian kernel at each scene's MEASURED blur sigma (px, data_4; constant fit from
+# outputs/blur_measure/summary.md, which compares the sharp references with the blurred inputs) on all 8 scenes, then the
+# learned kernel started wide (49 px window, sigma 4 px; v1 used 25 px and sigma 1 px) on the 2 dev scenes.
 scene,condition,images,steps,tag,args
 Ujikintoki,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.92
 Laboratory,defocus_strong,blurred,7000,psf_oracle,--blur-model psf --psf-fixed-sigma 7.12

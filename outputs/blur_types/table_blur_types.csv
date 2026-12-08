@@ -1,0 +1,19 @@
+item,strong motion,strong defocus,source
+How the blur was made,synthesised: camera dolly along the track during the exposure,real optical misfocus,RealX3D
+Blur size and its dependence on depth,"length b = fx·L/Z at each scene's median depth: 20 px for the stated 6 cm path (19–32), 14 px for the learned path (11–18); falls as 1/Z","Gaussian σ median 7.4 px (scenes 7.0–10.5); Spearman(σ, depth) -0.05 to +0.43: nearly constant with depth",blur_measure CSVs; v2 path lengths; fx
+"Damage: sharp − plain F@5, mean (range), 8 scenes",0.144 (0.059–0.196),0.145 (0.089–0.189),final_numbers
+"Loss at 2 cm, all surfaces: precision / recall",0.155 / 0.186,0.154 / 0.182,final_numbers damage split
+"Loss at 2 cm, strong texture: precision / recall",0.196 / 0.254,0.190 / 0.264,final_numbers damage split
+"Loss at 2 cm, weak texture: precision / recall",0.073 / 0.103,0.064 / 0.090,final_numbers damage split
+Gaussians: sharp / plain (mean of 8),2.72×,5.78×,final_numbers
+Stage 1: PSNR–F@5 Spearman (scene-centred),0.04,0.41,stage1 summary
+Stage 1: best-PSNR method ≠ best-geometry method,6/8,5/8,stage1 summary
+Stage 1: best published method by geometry (F@5),CoCoGaussian 0.515,Deblurring-3DGS 0.545,stage1 summary
+best densification change,"`Brand_b0.5`: ΔF@5 +0.018, 2/2 better, 9 % of the damage (2 dev scene(s)), ΔPSNR -0.01 dB","`adc_g1.3e-4`: ΔF@5 +0.012, 2/2 better, 10 % of the damage (2 dev scene(s)), ΔPSNR -0.03 dB",final_numbers
+"learned blur model, first start","`traj`: ΔF@5 +0.018 [+0.001, +0.033], 7/8 better, 8 % of the damage (8 scenes), ΔPSNR +2.01 dB","`psf`: ΔF@5 +0.010 [-0.001, +0.020], 6/8 better, 7 % of the damage (8 scenes), ΔPSNR -0.11 dB",final_numbers
+"learned blur model, better start","`traj_free_v2`: ΔF@5 +0.036 [+0.022, +0.052], 8/8 better, 24 % of the damage (8 scenes), ΔPSNR +2.42 dB","`psf_wide`: ΔF@5 +0.084 [+0.056, +0.120], 8/8 better, 58 % of the damage (8 scenes), ΔPSNR -1.18 dB",final_numbers
+deblur first: Restormer,"`deblur_restormer`: ΔF@5 +0.031 [+0.022, +0.043], 8/8 better, 22 % of the damage (8 scenes), ΔPSNR -0.37 dB","`deblur_restormer`: ΔF@5 +0.065 [+0.052, +0.076], 8/8 better, 46 % of the damage (8 scenes), ΔPSNR +2.16 dB",final_numbers
+deblur first: Richardson-Lucy (oracle kernel),—,"`deblur_rl_oracle`: ΔF@5 +0.059 [+0.049, +0.068], 8/8 better, 44 % of the damage (8 scenes), ΔPSNR +0.32 dB",final_numbers
+oracle blur model,"`traj_oracle5_norot`: ΔF@5 +0.024 [-0.003, +0.048], 7/8 better, 10 % of the damage (8 scenes), ΔPSNR +0.23 dB","`psf_oracle`: ΔF@5 +0.110 [+0.081, +0.143], 8/8 better, 76 % of the damage (8 scenes), ΔPSNR -1.66 dB",final_numbers
+wrong blur model,"`psf`: ΔF@5 +0.006, 1/2 better, 3 % of the damage (2 dev scene(s)), ΔPSNR +0.11 dB","`traj`: ΔF@5 -0.057, 0/2 better, -43 % of the damage (2 dev scene(s)), ΔPSNR -0.29 dB",final_numbers
+"COLMAP (pycolmap, CPU) on the blurred photos","Laboratory: 30/30 registered, 1757 points (sharp photos 13501), ATE 0.51 cm (sharp 0.31); blurred camera 0.47 cm from its sharp twin (median), cos to the previous camera 0.80","Laboratory: 30/30 registered, 1043 points (sharp photos 13501), ATE 0.69 cm (sharp 0.31); rl_oracle: 2268 points, ATE 0.69 cm",scripts/sfm_blur_check.py

@@ -1,4 +1,4 @@
-"""Score the geometry of one run trained with scripts/train_gsplat.py against the laser scan,
+"""Score the geometry of one of OUR trained runs (scripts/train_gsplat.py) against the laser scan,
 overall and per curvature / proximity stratum. Runs on CPU (laptop, Colab or Kaggle).
 
 Uses the run's exported per-view depth (metric, already in the laser frame - no alignment needed):

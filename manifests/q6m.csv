@@ -1,0 +1,15 @@
+# Deblur first, then reconstruct: plain 3DGS (vanilla settings) trained on the strong-motion photos after 2D
+# restoration with Restormer (released GoPro motion-deblurring weights). All 8 scenes, a second seed on the 2 dev scenes.
+# Columns: scene, condition, images (blurred | sharp | restored:<name>), steps, tag, extra arguments for
+# scripts/train_gsplat.py. Rows run in order, top first (scripts/run_queue.py).
+scene,condition,images,steps,tag,args
+Ujikintoki,motion_strong,restored:restormer,7000,deblur_restormer,
+Laboratory,motion_strong,restored:restormer,7000,deblur_restormer,
+Popcorn,motion_strong,restored:restormer,7000,deblur_restormer,
+Cupcake,motion_strong,restored:restormer,7000,deblur_restormer,
+GearWorks,motion_strong,restored:restormer,7000,deblur_restormer,
+Chocolate,motion_strong,restored:restormer,7000,deblur_restormer,
+MilkCookie,motion_strong,restored:restormer,7000,deblur_restormer,
+Limon,motion_strong,restored:restormer,7000,deblur_restormer,
+Ujikintoki,motion_strong,restored:restormer,7000,deblur_restormer_seed1,--seed 1 --flat-seed-dir
+Laboratory,motion_strong,restored:restormer,7000,deblur_restormer_seed1,--seed 1 --flat-seed-dir

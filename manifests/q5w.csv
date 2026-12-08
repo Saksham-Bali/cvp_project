@@ -1,0 +1,13 @@
+# Learned defocus kernel started wide (49 px window, sigma 4 px) on the 6 held-out scenes, then a second seed on the
+# 2 dev scenes. 7k steps, blurred inputs, strong defocus. Same settings as psf_wide in q4d.csv.
+# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
+# Rows run in order, top first (scripts/run_queue.py).
+scene,condition,images,steps,tag,args
+Popcorn,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+Cupcake,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+GearWorks,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+Chocolate,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+MilkCookie,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+Limon,defocus_strong,blurred,7000,psf_wide,--blur-model psf --psf-size 49 --psf-init-sigma 4
+Ujikintoki,defocus_strong,blurred,7000,psf_wide_seed1,--blur-model psf --psf-size 49 --psf-init-sigma 4 --seed 1 --flat-seed-dir
+Laboratory,defocus_strong,blurred,7000,psf_wide_seed1,--blur-model psf --psf-size 49 --psf-init-sigma 4 --seed 1 --flat-seed-dir

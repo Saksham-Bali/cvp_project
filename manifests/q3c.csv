@@ -1,7 +1,5 @@
-# Second seeds on the 6 held-out scenes: plain 3DGS (noise floor, 2-seed baseline) and learned exposure path v2.
-# 7k steps, blurred inputs, strong motion.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
+# q3c: seed repeats on the 6 held-out scenes (no new settings): a second plain-3DGS seed (noise floor and a 2-seed baseline,
+# as the dev scenes have 3) and a second seed of the frozen learned exposure path v2. 7k steps, blurred, strong motion.
 scene,condition,images,steps,tag,args
 Popcorn,motion_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir
 Cupcake,motion_strong,blurred,7000,vanilla_seed1,--seed 1 --flat-seed-dir

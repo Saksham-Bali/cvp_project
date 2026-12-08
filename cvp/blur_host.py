@@ -126,13 +126,20 @@ class TrajectoryHost:
       no_rot            rotation fixed at 0
       polyline          list of [m_i,3] tensors: per view the exposure path as camera-centre OFFSETS from the
                         given centre (first point 0), walked by arc length (oracle only; overrides trans).
+      anchor            "end": the given pose is one end of the exposure (RealX3D gives the end);
+                        "mid": the given pose is the middle (poses estimated by SfM on the blurred photos).
+                        The path length (|translation|) is the full length in both cases.
     """
 
     def __init__(self, n_views: int, k: int = 6, device="cpu", lr_t: float = 5e-4, lr_r: float = 1e-4,
                  jitter: bool = True, init_trans=None, freeze: bool = False, no_rot: bool = False,
                  polyline=None, mode: str = "free", track_dirs=None, init_len_m: float = 0.01,
-                 lr_len: float = 2e-2, lr_resid: float = 1e-4, no_resid: bool = False, polyline_rot=None):
+                 lr_len: float = 2e-2, lr_resid: float = 1e-4, no_resid: bool = False, polyline_rot=None,
+                 anchor: str = "end"):
         assert mode in ("free", "shared")
+        assert anchor in ("end", "mid")
+        assert not (anchor == "mid" and polyline is not None), "a centred path is a straight path"
+        self.anchor = anchor
         self.k, self.jitter, self.dev = k, jitter, device
         self.mode, self.freeze, self.no_rot = mode, freeze, no_rot
         self.polyline = None
@@ -158,7 +165,7 @@ class TrajectoryHost:
             self.track_dirs = torch.as_tensor(track_dirs, dtype=torch.float32, device=device)
             self.log_len = torch.nn.Parameter(torch.tensor(float(np.log(init_len_m)), device=device),
                                               requires_grad=not freeze)
-            # per-view residual lives in self.trans (so summaries see one translation per view)
+            # per-view residual lives in self.trans (so summaries/old code see one translation per view)
             for t in self.trans:
                 t.requires_grad_(not freeze and not no_resid)
             if not freeze:
@@ -171,11 +178,13 @@ class TrajectoryHost:
             self.opts.append(torch.optim.Adam(groups) if groups else None)
 
     def samples(self) -> torch.Tensor:
-        """K positions along the exposure in [0,1] (0 = given pose = end of exposure); stratified jitter in
+        """K positions along the exposure in [0,1] (0 = given pose = end of exposure; [-0.5,0.5] with anchor "mid");
+        stratified jitter in
         training so a low K does not turn the blur into K ghost copies."""
         s = torch.arange(self.k, dtype=torch.float32, device=self.dev)
         u = torch.rand(self.k, device=self.dev) if self.jitter else torch.full((self.k,), 0.5, device=self.dev)
-        return (s + u) / self.k
+        s = (s + u) / self.k
+        return s - 0.5 if self.anchor == "mid" else s
 
     def translation(self, i: int) -> torch.Tensor:
         """Full exposure-path offset of view i (world metres, s = 1)."""
@@ -235,7 +244,7 @@ class TrajectoryHost:
         t = self.trans_per_view()
         r = torch.stack([p.detach() for p in self.rot]).cpu().numpy()
         L = np.linalg.norm(t, axis=1) * 100
-        out = {"model": "traj", "k": self.k, "mode": self.mode, "frozen": bool(self.freeze),
+        out = {"model": "traj", "k": self.k, "mode": self.mode, "frozen": bool(self.freeze), "anchor": self.anchor,
                "polyline": self.polyline is not None,
                "path_cm_mean": float(L.mean()), "path_cm_median": float(np.median(L)),
                "path_cm_min": float(L.min()), "path_cm_max": float(L.max()),
@@ -254,7 +263,7 @@ class TrajectoryHost:
 
 
 def average_renders(img: torch.Tensor, gamma: float = 1.0) -> torch.Tensor:
-    """[K,H,W,3] sharp renders along the exposure -> the blurred photo. gamma=1: plain mean;
+    """[K,H,W,3] sharp renders along the exposure -> the blurred photo. gamma=1: plain mean (v1, bit-identical);
     gamma=2.2: approximately average in linear light, then back to display (sRGB-like) values."""
     if gamma == 1.0:
         return img.mean(0)

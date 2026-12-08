@@ -1,0 +1,29 @@
+[
+ {
+  "method": "restormer",
+  "name": "restormer",
+  "conditions": [
+   "defocus_strong"
+  ],
+  "scenes": "ALL"
+ },
+ {
+  "method": "rl",
+  "name": "rl_oracle",
+  "conditions": [
+   "defocus_strong"
+  ],
+  "scenes": "ALL",
+  "tune_on": [
+   "Ujikintoki",
+   "Laboratory"
+  ],
+  "tune_iters": [
+   5,
+   10,
+   20,
+   40
+  ],
+  "sigma_json": "manifests/measured_sigma_defocus_strong.json"
+ }
+]

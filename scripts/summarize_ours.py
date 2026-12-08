@@ -1,4 +1,4 @@
-"""Summarise runs trained with scripts/train_gsplat.py across scenes: blur damage vs the sharp control (Stage 1, Fig 4) and the
+"""Summarise OUR trained runs across scenes: blur damage vs the sharp control (Stage 1, Fig 4) and the
 Stage 2 densification rules vs plain ADC.
 
 Expects runs/<Scene>/<condition>/<tag>/s0/{metrics.json, geometry.json}:
@@ -32,7 +32,7 @@ STEP_TAGS = {"vanilla", "sharp_control"}
 def f5(g, axis, s, metric="F@5cm"):
     if axis is None:
         return g["overall"][metric]
-    if axis not in g["strata"]:                      # runs scored without the texture axis
+    if axis not in g["strata"]:                      # runs scored before the texture axis existed
         return float("nan")
     return g["strata"][axis][s][metric]
 
@@ -187,7 +187,7 @@ def main():
             w.writeheader()
             w.writerows(srows)
         tags = sorted({r["tag"] for r in srows})
-        md += ["## Stage 2: each densification variant minus plain ADC (same scene, condition, steps)", "",
+        md += ["## Stage 2 pilot: each densification variant minus plain ADC (same scene, condition, steps)", "",
                "| variant | n | #G vs ADC | dPSNR test | dF overall | dF curv high | dF curv low | dF prox tight | dF prox open |",
                "|---|---|---|---|---|---|---|---|---|"]
         M = []

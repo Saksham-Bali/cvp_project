@@ -1,7 +1,6 @@
-# Oracle exposure path, 5 cm (straight, back along the camera track toward the previous photo, frozen, rotation
-# fixed, K = 10) on the 6 held-out scenes. 7k steps, blurred inputs, strong motion.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
+# q4h5: the motion ceiling chosen by the pre-registered rule (oracle exposure path: straight, 5 cm back along the camera
+# track toward the previous photo, frozen, rotation fixed, K = 10; the valid oracle that best reproduces the blurred
+# training photos on the dev scenes) run once on the 6 held-out scenes. 7k steps, blurred inputs, strong motion.
 scene,condition,images,steps,tag,args
 Popcorn,motion_strong,blurred,7000,traj_oracle5_norot,--blur-model traj --traj-init track --traj-len-cm 5 --traj-freeze --traj-no-rot --traj-k 10
 Cupcake,motion_strong,blurred,7000,traj_oracle5_norot,--blur-model traj --traj-init track --traj-len-cm 5 --traj-freeze --traj-no-rot --traj-k 10

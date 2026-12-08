@@ -1,4 +1,4 @@
-"""Data inspection: facts + figures for one RealX3D scene.
+"""Mid-term "understand the data" script: facts + figures for one RealX3D scene.
 
 Produces (outputs/<Scene>/inspect/):
   facts.json            counts, intrinsics, principal-point offset, frames, sharpness tables

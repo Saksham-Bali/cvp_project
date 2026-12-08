@@ -26,7 +26,7 @@ def prepare_gt(sc: Scene, out_root: str, voxel: float = 0.01, k: int = 48,
     path = gt_cache_path(out_root, sc.scene)
     if os.path.exists(path) and not force:
         z = dict(np.load(path))
-        if "texture" not in z:                       # older cache without the texture axis: add it
+        if "texture" not in z:                       # caches made before 28 Oct: add the texture axis
             add_texture(sc, z, path, verbose)
         return z
     t0 = time.time()

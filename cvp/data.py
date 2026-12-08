@@ -1,7 +1,7 @@
 """RealX3D scene loading.
 
-Conventions (checked on Ujikintoki)
------------------------------------
+Conventions (verified on Ujikintoki, 8 Oct 2026)
+------------------------------------------------
 * Layout: <data_root>/data_4/<condition>/<Scene>/{train,val,test}/NNNN.JPG, sparse/0 (COLMAP),
   transforms_{train,val,test}.json; ground truth in <data_root>/pointclouds/<Scene>/
   {cull_pointcloud.ply, cull_mesh.ply, colmap2world.npy, depth/NNNN.png}.
@@ -180,6 +180,11 @@ def load_colmap2world(*candidates: str) -> np.ndarray:
     raise FileNotFoundError(f"colmap2world not found in {candidates}")
 
 
+def restored_path(data_root: str, method: str, condition: str, scene: str, name: str) -> str:
+    """Location of a training photo after 2D restoration with `method` (see scripts/deblur_images.py)."""
+    return os.path.join(data_root, "restored", method, condition, scene, name)
+
+
 # ----------------------------------------------------------------------------- PLY
 def read_ply_points(path: str, with_normals: bool = False):
     """Read x,y,z (and optionally nx,ny,nz) from a binary/ascii PLY (needs `plyfile`)."""
@@ -252,7 +257,10 @@ class Scene:
 
     # ------------------------------------------------------------------ images
     def image_path(self, name: str, kind: str = "blurred") -> str:
-        """kind: 'blurred' (train/ inputs), 'sharp' (val/ references), 'test' (sharp held-out)."""
+        """kind: 'blurred' (train/ inputs), 'sharp' (val/ references), 'test' (sharp held-out), or
+        'restored:<method>' (the train/ photo after 2D restoration with <method>)."""
+        if kind.startswith("restored:"):
+            return restored_path(self.data_root, kind.split(":", 1)[1], self.condition, self.scene, name)
         sub = {"blurred": "train", "sharp": "val", "test": "test"}[kind]
         return os.path.join(self.dir, sub, name)
 

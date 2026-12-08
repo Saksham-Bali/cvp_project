@@ -1,0 +1,10 @@
+[
+ {
+  "method": "restormer",
+  "name": "restormer",
+  "conditions": [
+   "motion_strong"
+  ],
+  "scenes": "ALL"
+ }
+]

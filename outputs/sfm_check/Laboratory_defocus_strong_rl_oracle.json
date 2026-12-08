@@ -1,0 +1,15 @@
+{
+ "images": "data/restored/rl_oracle/defocus_strong/Laboratory",
+ "joint_sharp": null,
+ "total": 30,
+ "camera": "PINHOLE",
+ "seconds": 27.493380546569824,
+ "registered": 30,
+ "points": 2268,
+ "mean_track": 4.552469135802469,
+ "reproj_px": 1.1178999800514984,
+ "ate_rms_cm": 0.6875966219385272,
+ "ate_median_cm": 0.5678684670458795,
+ "ate_max_cm": 1.4993613041460838,
+ "aligned_on": 30
+}

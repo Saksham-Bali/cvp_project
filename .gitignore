@@ -1,15 +1,15 @@
-# Dataset and big files (too big for GitHub)
+# dataset, training runs and large artefacts (not in git)
 data/
 runs/
+restored/
+*.ply
+*.npz
+*.npy
 *.tar.gz
+*.tgz
+*.zip
 *.part
 outputs/gt_cache/
-outputs/**/*.ply
-outputs/**/*.npz
 __pycache__/
 .ipynb_checkpoints/
-*.zip
-outputs_mild/
-incoming/
-logs/
-runs_scratch
+.pytest_cache/

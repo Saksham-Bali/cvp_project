@@ -1,8 +1,6 @@
-# Oracle exposure path on the dev scenes: a straight path 6 cm (5 cm) back along the camera track toward the
-# previous photo, frozen, camera rotation fixed, K = 10 renders averaged (traj_oracle6_norot_g22: averaged in
-# linear light). Unlike traj_oracle6/5 in q2_dev.csv, the camera does not turn during the exposure.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
+# q3o: oracle exposure path, as originally specified: a straight path 6 cm (5 cm) back along the camera track toward the
+# previous photo, frozen, camera rotation fixed, K = 10 renders averaged. The ceiling of blur modelling for geometry.
+# (The round-2 oracle also turned the camera toward the previous photo; these rows do not.) Dev scenes only.
 scene,condition,images,steps,tag,args
 Ujikintoki,motion_strong,blurred,7000,traj_oracle6_norot,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-k 10
 Laboratory,motion_strong,blurred,7000,traj_oracle6_norot,--blur-model traj --traj-init track --traj-len-cm 6 --traj-freeze --traj-no-rot --traj-k 10

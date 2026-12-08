@@ -7,7 +7,7 @@ On a grid of 96x96 px patches with >= 60 % valid depth and sharp-image gradient 
 median depth, sigma*, error).  Then fits per scene
     thin lens:  sigma = A * |1/z - 1/z_f|   (grid over z_f in [0.2, 3] m, A in closed form)
     constant:   sigma = c
-and reports both RMS errors.  Answers: how big is the true defocus blur (note a
+and reports both RMS errors.  Answers: how big is the true defocus blur (our learned kernel: ~3.7 px rms; note a
 Gaussian's rms radius is sqrt(2)*sigma), and is it constant over depth or depth-dependent?
 
 Uses the SHARP references, so it is a diagnostic only (never a training input).  For motion_strong the sharp
@@ -117,7 +117,8 @@ def main():
     import matplotlib.pyplot as plt
     md = ["# True blur measured from sharp/blurred pairs vs laser depth (diagnostic)", "",
           "sigma* = Gaussian sigma (px, data_4 resolution) that best maps the sharp reference onto the blurred input, per "
-          "96 px patch with >= 60 % valid laser depth and above-median gradient energy. Gaussian rms radius = 1.41 sigma.", "",
+          "96 px patch with >= 60 % valid laser depth and above-median gradient energy. Gaussian rms radius = 1.41 sigma "
+          "(our learned global kernel: ~3.7 px rms, i.e. sigma ~2.6 px).", "",
           "| condition | scene | patches | sigma p10 / p50 / p90 | depth p10-p90 (m) | Spearman(sigma, depth) | "
           "const fit: c, rms | lens fit: A, z_f, rms | lens sigma at 1 / 2 / 5 m | varies > 25 %? |",
           "|---|---|---|---|---|---|---|---|---|---|"]

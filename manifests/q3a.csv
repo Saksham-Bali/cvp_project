@@ -1,7 +1,5 @@
-# Learned exposure path v2 (per-view path started along the camera track) on the 6 held-out scenes, plus a
-# second seed on the 2 dev scenes. 7k steps, blurred inputs, strong motion.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
+# q3a: frozen motion model (learned exposure path v2, chosen on the dev scenes) run once on the 6 held-out scenes,
+# plus a second seed of it on the 2 dev scenes. 7k steps, blurred inputs, strong motion. Priority order, top first.
 scene,condition,images,steps,tag,args
 Popcorn,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10
 Cupcake,motion_strong,blurred,7000,traj_free_v2,--blur-model traj --traj-init track --traj-len-cm 1 --traj-lr-t 2e-3 --traj-k 10

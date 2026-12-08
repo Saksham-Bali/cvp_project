@@ -12,7 +12,7 @@ Manifest CSV columns: scene, condition, images, steps, tag, args
   A row whose dependency is not finished yet is skipped for now and retried later.
 
 Usage:
-  python scripts/run_queue.py --manifest manifests/densify.csv --worker-name gpu0       # one worker
+  python scripts/run_queue.py --manifest manifests/baseline.csv --worker-name gpu0       # one worker
   CUDA_VISIBLE_DEVICES=1 python scripts/run_queue.py --manifest ... --worker-name gpu1      # a second one
   python scripts/run_queue.py --manifest ... --status                                      # progress
 """
@@ -42,10 +42,13 @@ def read_manifest(path):
     return rows
 
 
+DONE_FILE = "geometry.json"          # "metrics.json" with --no-eval
+
+
 def done(out, r, backup=None):
-    if os.path.exists(os.path.join(run_dir(out, r), "geometry.json")):
+    if os.path.exists(os.path.join(run_dir(out, r), DONE_FILE)):
         return True
-    return bool(backup) and os.path.exists(os.path.join(run_dir(backup, r), "geometry.json"))
+    return bool(backup) and os.path.exists(os.path.join(run_dir(backup, r), DONE_FILE))
 
 
 def resolve_args(out, r, backup=None):
@@ -100,9 +103,14 @@ def main():
                     help="score each run before starting the next (default: score on CPU in the background "
                          "while the GPU already trains the next run)")
     ap.add_argument("--run-timeout-h", type=float, default=3.0, help="kill a training that hangs longer than this")
+    ap.add_argument("--no-eval", action="store_true",
+                    help="datasets without a laser scan: a run is done when metrics.json exists; depth is kept")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--reset-claims", action="store_true", help="forget claims of unfinished runs (after a crash)")
     a = ap.parse_args()
+    global DONE_FILE
+    if a.no_eval:
+        DONE_FILE = "metrics.json"
     rows = read_manifest(a.manifest)
     qdir = os.path.join(a.out, "_queue", os.path.splitext(os.path.basename(a.manifest))[0])
     os.makedirs(qdir, exist_ok=True)
@@ -154,10 +162,10 @@ def main():
             t_train = time.time() - t0
 
             def finish(r=r, rd=rd, lock=lock, ok=ok, t0=t0, t_train=t_train):
-                if ok:
+                if ok and not a.no_eval:
                     ok = subprocess.run([sys.executable, os.path.join(here, "eval_run.py"), "--run", rd,
                                          "--data", a.data]).returncode == 0
-                if ok and not a.keep_depth:
+                if ok and not a.keep_depth and not a.no_eval:
                     shutil.rmtree(os.path.join(rd, "depth"), ignore_errors=True)
                 if ok and a.backup:
                     shutil.copytree(rd, run_dir(a.backup, r), dirs_exist_ok=True,

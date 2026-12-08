@@ -87,7 +87,7 @@ def test_trajectory_recovers_a_known_exposure_path():
     assert 4.0 < h.summary()["path_cm_mean"] < 8.0
 
 
-# ---------------------------------------------------------------- oracle path, shared length, colour space, kernel centre
+# ---------------------------------------------------------------- round 2: oracle path, shared length, colour space, kernel centre
 def _centre(Vk):
     return -(Vk[:, :3, :3].transpose(1, 2) @ Vk[:, :3, 3:]).squeeze(-1)
 

@@ -1,10 +1,9 @@
-# Blur-model variants on the dev scenes (Ujikintoki, Laboratory). 7k steps, blurred inputs.
-# Columns: scene, condition, images (blurred | sharp), steps, tag, extra arguments for scripts/train_gsplat.py.
-# Rows run in order, top first (scripts/run_queue.py).
-#   traj_oracle6/5 = exposure path GIVEN: 6 / 5 cm of arc back along the camera track, full camera pose
-#                    (position and rotation) interpolated through the neighbouring photos, frozen, K=10 renders.
-#                    The exposure side (previous or next photo) is chosen per scene from the sharp/blurred pairs
-#                    (oracle runs only).
+# q2_dev (round 2): dev scenes only (Ujikintoki, Laboratory), 7k steps, blurred inputs.
+# Priority order, top first. Rows that do not start before the time budget ends wait for the next session.
+#   traj_oracle6/5 = exposure path GIVEN: 6 / 5 cm of arc back along the camera track (full camera pose interpolated
+#                    through the earlier photos' centres and rotations), frozen, K=10 renders: the CEILING of blur
+#                    modelling for geometry. Which side of the photo the exposure came from (previous or next
+#                    photo number) is decided per scene from the sharp/blurred pairs (allowed: oracle only).
 #   *_seed1/2      = same run, another seed (noise floor).   psf_c = kernel + centre-of-mass penalty.
 #   traj_oracle6_g22 = oracle, renders averaged in linear light (x^2.2) instead of sRGB values.
 #   traj_shared*   = learned: ONE path length per scene along the track (+ small per-view residual).

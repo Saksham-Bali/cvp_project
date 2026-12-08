@@ -35,7 +35,7 @@ class TrainConfig:
     data: str = "data"
     scene: str = "Ujikintoki"
     condition: str = "motion_strong"
-    images: str = "blurred"            # blurred | sharp | mixed:<fraction>
+    images: str = "blurred"            # blurred | sharp | mixed:<fraction> | restored:<method>
     out: str = "runs"
     tag: str = "vanilla"
     steps: int = 30_000
@@ -66,7 +66,7 @@ class TrainConfig:
     psf_size: int = 21
     traj_k: int = 6
     flat_seed_dir: bool = False        # write to <tag>/s0 whatever the seed (seed-repeat runs in the queue)
-    # ---- Blur-model options (oracle path, shared length, colour space, kernel centre). Defaults = the base models.
+    # ---- Round-2 options (oracle path, shared length, colour space, kernel centre). Every default = the v1 behaviour.
     traj_init: str = "zero"            # zero | track: start the path along the camera track (where the camera was before)
     traj_len_cm: float = 1.0           # path length for traj_init=track and the initial shared length
     traj_freeze: bool = False          # path not trained (oracle)
@@ -79,9 +79,10 @@ class TrainConfig:
     traj_no_resid: bool = False        # shared mode: per-view residual fixed at 0
     traj_lr_t: float = 5e-4            # free mode: per-view translation learning rate
     traj_gamma: float = 1.0            # average the K renders in x^g space (2.2 ~ linear light); 1 = plain mean
+    traj_anchor: str = "end"           # end: the given pose is one end of the exposure; mid: it is the middle
     psf_center_lambda: float = 0.0     # loss += lambda * (cx^2 + cy^2), kernel centre of mass in px
     psf_fixed_sigma: float = 0.0       # > 0: ORACLE, frozen Gaussian kernel of this sigma (px); tag must contain "oracle"
-    psf_init_sigma: float = 1.0        # start width (px) of the learned kernel
+    psf_init_sigma: float = 1.0        # start width (px) of the learned kernel (1.0 = v1 behaviour)
 
 
 # ----------------------------------------------------------------------------- losses / metrics
@@ -146,6 +147,8 @@ class GSTrainer:
             k = int(round(p * len(self.train_names)))
             sel = set(rng.choice(len(self.train_names), k, replace=False).tolist())
             kinds = ["sharp" if i in sel else "blurred" for i in range(len(self.train_names))]
+        elif mode.startswith("restored:"):
+            kinds = [mode] * len(self.train_names)
         self.train_kinds = kinds
         from .strategies import laplacian_variance, view_weights
         self.view_sharpness = np.array([laplacian_variance(sc.load_image(n, k, ds))
@@ -235,12 +238,12 @@ class GSTrainer:
                                        lr_r=5e-5 if c.traj_mode == "shared" else 1e-4,
                                        init_trans=init, freeze=c.traj_freeze, no_rot=c.traj_no_rot, polyline=poly,
                                        mode=c.traj_mode, track_dirs=tdirs, init_len_m=L,
-                                       no_resid=c.traj_no_resid, polyline_rot=prot)
+                                       no_resid=c.traj_no_resid, polyline_rot=prot, anchor=c.traj_anchor)
             print(f"camera track: median step between consecutive photos {np.median(self.track_step_cm):.2f} cm "
                   f"(min {self.track_step_cm.min():.2f}, max {self.track_step_cm.max():.2f}); traj host: mode {c.traj_mode}, "
                   f"init {c.traj_init}, freeze {c.traj_freeze}, no_rot {c.traj_no_rot}, polyline {c.traj_polyline}, "
                   f"polyline_rot {c.traj_polyline_rot}, "
-                  f"K {c.traj_k}, gamma {c.traj_gamma}, exposure side {self.track_sign}", flush=True)
+                  f"K {c.traj_k}, gamma {c.traj_gamma}, anchor {c.traj_anchor}, exposure side {self.track_sign}", flush=True)
         g = self.cfg.grow_grad2d or (0.0008 if self.cfg.absgrad else 0.0002)
         if mcmc:
             # gsplat simple_trainer "mcmc" preset: init opacity 0.5, init scale x0.1,
