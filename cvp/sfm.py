@@ -52,3 +52,32 @@ def rec_images(rec) -> Dict[str, dict]:
         out[im.name] = {"R": np.asarray(T.rotation.matrix()), "t": np.asarray(T.translation),
                         "center": np.asarray(im.projection_center()), "camera_id": im.camera_id, "image_id": iid}
     return out
+
+
+def rotmat2qvec(R) -> np.ndarray:
+    Rxx, Ryx, Rzx, Rxy, Ryy, Rzy, Rxz, Ryz, Rzz = np.asarray(R, float).flat
+    K = np.array([[Rxx - Ryy - Rzz, 0, 0, 0],
+                  [Ryx + Rxy, Ryy - Rxx - Rzz, 0, 0],
+                  [Rzx + Rxz, Rzy + Ryz, Rzz - Rxx - Ryy, 0],
+                  [Ryz - Rzy, Rzx - Rxz, Rxy - Ryx, Rxx + Ryy + Rzz]]) / 3.0
+    w, V = np.linalg.eigh(K)
+    q = V[[3, 0, 1, 2], np.argmax(w)]
+    return -q if q[0] < 0 else q
+
+
+def write_colmap_text(out_dir: str, cameras: dict, images: list, points: list):
+    """cameras: {id: (model, W, H, params)}; images: [(image_id, qvec, t, camera_id, name)];
+    points: [(point_id, xyz, rgb, error)] (written without tracks)."""
+    import os
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "cameras.txt"), "w") as f:
+        for cid in sorted(cameras):
+            model, W, H, prm = cameras[cid]
+            f.write(f"{cid} {model} {int(W)} {int(H)} " + " ".join(f"{float(x):.10g}" for x in prm) + "\n")
+    with open(os.path.join(out_dir, "images.txt"), "w") as f:
+        for iid, q, t, cid, name in images:
+            f.write(f"{iid} " + " ".join(f"{float(x):.12g}" for x in list(q) + list(t)) + f" {cid} {name}\n\n")
+    with open(os.path.join(out_dir, "points3D.txt"), "w") as f:
+        for pid, xyz, rgb, err in points:
+            f.write(f"{pid} " + " ".join(f"{float(x):.10g}" for x in xyz) + " " +
+                    " ".join(str(int(c)) for c in rgb) + f" {float(err):.6g}\n")

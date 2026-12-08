@@ -1,0 +1,30 @@
+{
+ "scene": "blurball",
+ "condition": "motion_deblurnerf",
+ "max_err_px": 1.0,
+ "min_angle_deg": 2.0,
+ "sharp": {
+  "photos": 4,
+  "tracks": 823,
+  "points": 793,
+  "points_seen_3plus": 33,
+  "observations": 1623,
+  "median_depth": 1.867844766833317
+ },
+ "blurred": {
+  "photos": 22,
+  "tracks": 3751,
+  "points": 3176,
+  "points_seen_3plus": 1051
+ },
+ "blurred_vs_sharp": {
+  "median_blur_to_sharp_cm": 3.582039074647218,
+  "median_sharp_to_blur_cm": 1.8154768645423047,
+  "blur_within_2cm_of_sharp": 0.2128463476070529,
+  "sharp_within_2cm_of_blur": 0.5548549810844893,
+  "blur_within_5cm_of_sharp": 0.672544080604534,
+  "sharp_within_5cm_of_blur": 0.9394703656998739,
+  "blur_within_10cm_of_sharp": 0.8954659949622166,
+  "sharp_within_10cm_of_blur": 0.9962168978562421
+ }
+}

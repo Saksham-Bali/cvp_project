@@ -1,6 +1,6 @@
 # dataset, training runs and large artefacts (not in git)
 data/
-runs/
+/runs/
 restored/
 *.ply
 *.npz

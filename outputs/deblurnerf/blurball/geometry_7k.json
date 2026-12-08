@@ -1,0 +1,83 @@
+{
+ "n_ref_points": 793,
+ "n_obs": 1623,
+ "runs": {
+  "vanilla": {
+   "depth": {
+    "n_obs": 1623,
+    "coverage": 0.9987677141096735,
+    "median_abs_dz_cm": 5.1977566507766415,
+    "agree@2cm": 0.19901417128773877,
+    "agree@5cm": 0.48305606900800985,
+    "agree@10cm": 0.7362908194701171
+   },
+   "cloud": {
+    "n_points": 557726,
+    "median_ref_to_model_cm": 0.7503406948361644,
+    "complete@2cm": 0.6897856242118537,
+    "complete@5cm": 0.7931904161412359,
+    "complete@10cm": 0.8524590163934426
+   }
+  },
+  "deblur_restormer": {
+   "depth": {
+    "n_obs": 1623,
+    "coverage": 0.9993838570548367,
+    "median_abs_dz_cm": 4.430696148131963,
+    "agree@2cm": 0.2476894639556377,
+    "agree@5cm": 0.5415896487985212,
+    "agree@10cm": 0.758471965495995
+   },
+   "cloud": {
+    "n_points": 611077,
+    "median_ref_to_model_cm": 0.6775533451297201,
+    "complete@2cm": 0.7326607818411097,
+    "complete@5cm": 0.8385876418663304,
+    "complete@10cm": 0.8965952080706179
+   }
+  },
+  "traj": {
+   "depth": {
+    "n_obs": 1623,
+    "coverage": 0.9975354282193469,
+    "median_abs_dz_cm": 5.111202403328674,
+    "agree@2cm": 0.1780653111521873,
+    "agree@5cm": 0.4879852125693161,
+    "agree@10cm": 0.7479975354282193
+   },
+   "cloud": {
+    "n_points": 648357,
+    "median_ref_to_model_cm": 0.7901603401945307,
+    "complete@2cm": 0.7414880201765448,
+    "complete@5cm": 0.8575031525851198,
+    "complete@10cm": 0.8940731399747793
+   }
+  },
+  "traj_free_v2": {
+   "depth": {
+    "n_obs": 1623,
+    "coverage": 0.9963031423290203,
+    "median_abs_dz_cm": 5.669141355444074,
+    "agree@2cm": 0.1423290203327172,
+    "agree@5cm": 0.44423906346272335,
+    "agree@10cm": 0.7301293900184843
+   },
+   "cloud": {
+    "n_points": 590553,
+    "median_ref_to_model_cm": 0.9077369525084219,
+    "complete@2cm": 0.7087011349306431,
+    "complete@5cm": 0.8486759142496847,
+    "complete@10cm": 0.9041614123581336
+   }
+  },
+  "sfm_points_from_blurred_photos": {
+   "cloud": {
+    "n_points": 3176,
+    "median_ref_to_model_cm": 1.8154768645423047,
+    "complete@2cm": 0.5548549810844893,
+    "complete@5cm": 0.9394703656998739,
+    "complete@10cm": 0.9962168978562421
+   }
+  }
+ }
+}

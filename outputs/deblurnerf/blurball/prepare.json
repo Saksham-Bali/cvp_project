@@ -1,0 +1,14 @@
+{
+ "scene": "blurball",
+ "condition": "motion_deblurnerf",
+ "source": "/tmp/dn/deblur_dataset/real_camera_motion_blur/blurball/images",
+ "photos": 27,
+ "registered": 26,
+ "train": 22,
+ "test": 4,
+ "held_out_rule": "every 8th photo",
+ "points": 2020,
+ "scale": 0.10014803416574548,
+ "sharpness_median_test": 217.9767608642578,
+ "sharpness_median_train": 116.50299072265625
+}
